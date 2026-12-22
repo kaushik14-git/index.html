@@ -133,9 +133,9 @@
         <button
           id="btn-otp-drawer"
           type="button"
-          class="px-4 py-2.5 rounded-xl bg-amber-400 text-emerald-950 font-semibold text-sm hover:bg-amber-300 transition shadow-lg cursor-pointer"
+          class="hidden px-4 py-2.5 rounded-xl bg-amber-400 text-emerald-950 font-semibold text-sm hover:bg-amber-300 transition shadow-lg cursor-pointer"
         >
-          🔐 Host OTP Desk
+          🔒 Host OTP Desk
         </button>
         <button
           id="btn-share-state"
@@ -206,7 +206,7 @@
 
             <p class="text-xs text-emerald-900/75 leading-relaxed">
               Enter the 6-digit OTP sent to <strong id="selected-player-label" class="text-emerald-950">Manasa</strong>.
-              (Hosts can open <strong>Host OTP Desk</strong> above to copy each friend’s OTP for WhatsApp.)
+              (Hosts can open <strong>Host OTP Desk</strong> via <code class="font-mono">?host=1</code> and the host PIN to copy each friend’s OTP for WhatsApp.)
             </p>
 
             <div>
@@ -511,6 +511,8 @@
     (function () {
       const PLAYERS = ['Manasa', 'Vignesh', 'Arvind', 'Ranjani', 'Kaushik', 'Apoorva'];
       const STORAGE_KEY = 'secret_santa_6_squad_v1';
+      const HOST_PIN = '251226';
+      const HOST_SESSION_KEY = 'secret_santa_host_unlocked_v1';
 
       // Default state builder
       function generateOtp() {
@@ -976,8 +978,30 @@
         });
       }
 
-      // Host OTP Modal
+      // Host OTP Modal + PIN Lock
       const otpModal = document.getElementById('otp-modal');
+      const hostBtn = document.getElementById('btn-otp-drawer');
+
+      function isHostUnlocked() {
+        try {
+          return sessionStorage.getItem(HOST_SESSION_KEY) === '1';
+        } catch {
+          return false;
+        }
+      }
+
+      function syncHostButtonVisibility() {
+        const params = new URLSearchParams(window.location.search);
+        const showButton = isHostUnlocked() || params.get('host') === '1';
+        hostBtn.classList.toggle('hidden', !showButton);
+      }
+
+      function openOtpModal() {
+        renderOtpModal();
+        otpModal.classList.remove('hidden');
+        otpModal.classList.add('flex');
+      }
+
       function renderOtpModal() {
         const list = document.getElementById('otp-modal-list');
         list.innerHTML = '';
@@ -1004,11 +1028,25 @@
         });
       }
 
-      document.getElementById('btn-otp-drawer').addEventListener('click', () => {
-        renderOtpModal();
-        otpModal.classList.remove('hidden');
-        otpModal.classList.add('flex');
+      hostBtn.addEventListener('click', () => {
+        if (isHostUnlocked()) {
+          openOtpModal();
+          return;
+        }
+        const entered = window.prompt('Enter Host PIN to unlock Host OTP Desk:');
+        if (entered === null) return;
+        if (entered.trim() === HOST_PIN) {
+          try {
+            sessionStorage.setItem(HOST_SESSION_KEY, '1');
+          } catch {}
+          syncHostButtonVisibility();
+          showToast('Host OTP Desk unlocked.', 'success');
+          openOtpModal();
+        } else {
+          showToast('Incorrect Host PIN.', 'error');
+        }
       });
+
       document.getElementById('btn-close-otp-modal').addEventListener('click', () => {
         otpModal.classList.add('hidden');
         otpModal.classList.remove('flex');
@@ -1022,106 +1060,4 @@
 
       // Shuffle & Lock Draw
       document.getElementById('btn-reshuffle-draw').addEventListener('click', () => {
-        state.assignments = generateDerangement(PLAYERS);
-        PLAYERS.forEach((p) => {
-          state.otps[p] = generateOtp();
-          state.verified[p] = false;
-          state.revealed[p] = false;
-        });
-        saveState(state);
-        showToast('Fresh derangement shuffled & all OTPs rotated!', 'success');
-        renderRevealWorkspace();
-        renderOrganizer();
-      });
-
-      // Reset All
-      document.getElementById('btn-reset-all').addEventListener('click', () => {
-        state = createDefaultState();
-        saveState(state);
-        showToast('Reset complete with a brand-new draw.', 'info');
-        renderRevealWorkspace();
-        renderOrganizer();
-      });
-
-      // Copy / Import JSON
-      document.getElementById('btn-copy-json').addEventListener('click', () => {
-        copyText(document.getElementById('export-json-box').value, 'JSON backup copied!');
-      });
-      document.getElementById('btn-import-json').addEventListener('click', () => {
-        try {
-          const raw = document.getElementById('import-json-box').value.trim();
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.players) || !parsed.assignments) {
-            throw new Error('Invalid draw JSON');
-          }
-          state = parsed;
-          saveState(state);
-          showToast('Draw backup imported!', 'success');
-          renderRevealWorkspace();
-          renderOrganizer();
-        } catch {
-          showToast('Invalid JSON format.', 'error');
-        }
-      });
-
-      // Rules checklist persistence
-      document.querySelectorAll('.rule-check').forEach((chk) => {
-        const key = chk.dataset.rule;
-        chk.checked = Boolean(state.rules && state.rules[key]);
-        chk.addEventListener('change', () => {
-          state.rules = state.rules || {};
-          state.rules[key] = chk.checked;
-          saveState(state, false);
-        });
-      });
-
-      // Snowfall animation
-      const snowCanvas = document.getElementById('snow-canvas');
-      const snowCtx = snowCanvas.getContext('2d');
-      let flakes = [];
-
-      function resizeSnow() {
-        snowCanvas.width = window.innerWidth;
-        snowCanvas.height = window.innerHeight;
-        if (flakes.length === 0) {
-          flakes = Array.from({ length: 48 }, () => ({
-            x: Math.random() * snowCanvas.width,
-            y: Math.random() * snowCanvas.height,
-            r: 1.2 + Math.random() * 2.4,
-            s: 0.4 + Math.random() * 1.1,
-            d: Math.random() * Math.PI * 2
-          }));
-        }
-      }
-      window.addEventListener('resize', () => {
-        resizeSnow();
-        if (state.verified[selectedPlayer]) initScratchCanvas();
-      });
-      resizeSnow();
-
-      function animateSnow() {
-        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-        snowCtx.fillStyle = 'rgba(255, 250, 240, 0.55)';
-        for (const f of flakes) {
-          f.y += f.s;
-          f.x += Math.sin(f.d) * 0.4;
-          f.d += 0.01;
-          if (f.y > snowCanvas.height) {
-            f.y = -6;
-            f.x = Math.random() * snowCanvas.width;
-          }
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fill();
-        }
-        requestAnimationFrame(animateSnow);
-      }
-      animateSnow();
-
-      // Initial render
-      renderRevealWorkspace();
-      renderOrganizer();
-    })();
-  </script>
-</body>
-</html>
+        state.
