@@ -685,19 +685,40 @@
       }
 
       // Tabs
+     const organizerTabBtn = document.querySelector('.tab-btn[data-tab="organizer"]');
+
+      function switchToTab(target) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className =
+            'tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer dark-glass text-amber-100 hover:bg-emerald-900/80';
+        });
+        const activeBtn = document.querySelector(`.tab-btn[data-tab="${target}"]`);
+        if (activeBtn) {
+          activeBtn.className =
+            'tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-amber-400 text-emerald-950';
+        }
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
+        });
+      }
+
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach((b) => {
-            b.className =
-              'tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer dark-glass text-amber-100 hover:bg-emerald-900/80';
-          });
-          btn.className =
-            'tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-amber-400 text-emerald-950';
-
-          document.querySelectorAll('.tab-panel').forEach((panel) => {
-            panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
-          });
+          if (target === 'organizer' && !isHostUnlocked()) {
+            const entered = window.prompt('Enter Host PIN to open Draw & Organizer:');
+            if (entered === null) return;
+            if (entered.trim() !== HOST_PIN) {
+              showToast('Incorrect Host PIN.', 'error');
+              return;
+            }
+            try {
+              sessionStorage.setItem(HOST_SESSION_KEY, '1');
+            } catch {}
+            syncHostButtonVisibility();
+            showToast('Host controls unlocked.', 'success');
+          }
+          switchToTab(target);
         });
       });
 
