@@ -1060,4 +1060,107 @@
 
       // Shuffle & Lock Draw
       document.getElementById('btn-reshuffle-draw').addEventListener('click', () => {
-        state.
+        state.assignments = generateDerangement(PLAYERS);
+        PLAYERS.forEach((p) => {
+          state.otps[p] = generateOtp();
+          state.verified[p] = false;
+          state.revealed[p] = false;
+        });
+        saveState(state);
+        showToast('Fresh derangement shuffled & all OTPs rotated!', 'success');
+        renderRevealWorkspace();
+        renderOrganizer();
+      });
+
+      // Reset All
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        state = createDefaultState();
+        saveState(state);
+        showToast('Reset complete with a brand-new draw.', 'info');
+        renderRevealWorkspace();
+        renderOrganizer();
+      });
+
+      // Copy / Import JSON
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        copyText(document.getElementById('export-json-box').value, 'JSON backup copied!');
+      });
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        try {
+          const raw = document.getElementById('import-json-box').value.trim();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.players) || !parsed.assignments) {
+            throw new Error('Invalid draw JSON');
+          }
+          state = parsed;
+          saveState(state);
+          showToast('Draw backup imported!', 'success');
+          renderRevealWorkspace();
+          renderOrganizer();
+        } catch {
+          showToast('Invalid JSON format.', 'error');
+        }
+      });
+
+      // Rules checklist persistence
+      document.querySelectorAll('.rule-check').forEach((chk) => {
+        const key = chk.dataset.rule;
+        chk.checked = Boolean(state.rules && state.rules[key]);
+        chk.addEventListener('change', () => {
+          state.rules = state.rules || {};
+          state.rules[key] = chk.checked;
+          saveState(state, false);
+        });
+      });
+
+      // Snowfall animation
+      const snowCanvas = document.getElementById('snow-canvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let flakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        if (flakes.length === 0) {
+          flakes = Array.from({ length: 48 }, () => ({
+            x: Math.random() * snowCanvas.width,
+            y: Math.random() * snowCanvas.height,
+            r: 1.2 + Math.random() * 2.4,
+            s: 0.4 + Math.random() * 1.1,
+            d: Math.random() * Math.PI * 2
+          }));
+        }
+      }
+      window.addEventListener('resize', () => {
+        resizeSnow();
+        if (state.verified[selectedPlayer]) initScratchCanvas();
+      });
+      resizeSnow();
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        snowCtx.fillStyle = 'rgba(255, 250, 240, 0.55)';
+        for (const f of flakes) {
+          f.y += f.s;
+          f.x += Math.sin(f.d) * 0.4;
+          f.d += 0.01;
+          if (f.y > snowCanvas.height) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+      animateSnow();
+
+      // Initial render
+      syncHostButtonVisibility();
+      renderRevealWorkspace();
+      renderOrganizer();
+    })();
+  </script>
+</body>
+</html>
