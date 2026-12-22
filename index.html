@@ -3,1178 +3,1111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Secret Santa Exchange — Festive Squad</title>
-  <!-- Tailwind CSS for responsive, mobile-first layout -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0d231a" />
+  <title>Secret Santa Exchange</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Fraunces for festive display headers, Inter for crisp UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --pine: #143628;
-      --pine-deep: #0b2017;
-      --crimson: #b8292f;
-      --gold: #d8a648;
-      --cream: #fbf7f0;
-    }
-
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at 20% 0%, #1d4a37 0%, #0d231a 55%, #07140f 100%);
-      color: var(--cream);
+      background-attachment: fixed;
+      color: #fbf7f0;
       min-height: 100vh;
       overflow-x: hidden;
     }
-
-    .font-display {
-      font-family: 'Fraunces', Georgia, serif;
-    }
-
-    /* Subtle snowfall layer */
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Tactile glass/paper festive surfaces */
+    .font-display { font-family: 'Fraunces', Georgia, serif; }
+    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
     .festive-card {
-      background: rgba(251, 247, 240, 0.96);
+      background: rgba(251, 247, 240, 0.97);
       color: #16261f;
       border: 1px solid rgba(216, 166, 72, 0.45);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
-
     .dark-glass {
       background: rgba(13, 35, 26, 0.72);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(216, 166, 72, 0.28);
     }
-
-    /* Wax seal button animation */
     .wax-seal {
       background: radial-gradient(circle at 32% 28%, #df4249 0%, #a51d24 68%, #6d1015 100%);
       box-shadow: 0 10px 24px rgba(110, 16, 21, 0.55), inset 0 2px 4px rgba(255, 210, 210, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease;
     }
-    .wax-seal:hover {
-      transform: scale(1.04);
-      box-shadow: 0 14px 30px rgba(110, 16, 21, 0.7), inset 0 2px 6px rgba(255, 210, 210, 0.45);
+    .wax-seal:hover { transform: scale(1.04); }
+    .field {
+      width: 100%; padding: 0.6rem 0.85rem; border-radius: 0.75rem; background: #fff;
+      border: 1px solid rgba(2, 44, 34, 0.18); color: #022c22; font-size: 0.875rem;
     }
-    .wax-seal:active {
-      transform: scale(0.97);
-    }
-
-    /* Confetti burst */
+    .field:focus { outline: none; box-shadow: 0 0 0 2px #047857; }
+    .label { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(6, 78, 59, 0.7); margin-bottom: 0.35rem; }
+    .btn { cursor: pointer; transition: background-color .15s ease, opacity .15s ease; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    #scratch-canvas { touch-action: none; transition: opacity .6s ease; }
     .confetti-piece {
-      position: fixed;
-      top: -12px;
-      width: 10px;
-      height: 16px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 60;
-      animation: confettiFall linear forwards;
+      position: fixed; top: -12px; width: 10px; height: 16px; border-radius: 2px;
+      pointer-events: none; z-index: 60; animation: confettiFall linear forwards;
     }
-
     @keyframes confettiFall {
-      0% {
-        transform: translateY(-10vh) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(105vh) rotate(720deg);
-        opacity: 0;
-      }
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
-
-    /* Custom scrollbar for drawers */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    @keyframes pop { 0% { transform: scale(.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pop { animation: pop .35s ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .confetti-piece, .pop { animation: none !important; }
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(216, 166, 72, 0.4);
-      border-radius: 999px;
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(216, 166, 72, 0.4); border-radius: 999px; }
   </style>
 </head>
 <body class="selection:bg-amber-300 selection:text-emerald-950">
-  <!-- Snowfall Background Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-  <!-- Toast Notification Banner (replaces alert()) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none" aria-live="polite"></div>
 
   <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-    <!-- Top Header -->
+    <!-- Header -->
     <header class="dark-glass rounded-3xl p-5 sm:p-7 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-semibold tracking-wide uppercase mb-2">
-          <span>🎄 Dec 25 Tree Drop 🎄</span>
+          <span id="countdown-chip">🎄 Gift day countdown</span>
         </div>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-amber-50">
-          Secret Santa Exchange ❄️🎄
-        </h1>
-        <p class="text-emerald-100/80 text-sm sm:text-base mt-1">
-          Governed by Chief Christmas Officer - Amru.
-        </p>
+        <h1 id="event-title" class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-amber-50">Secret Santa Exchange ❄️🎄</h1>
+        <p id="event-subtitle" class="text-emerald-100/80 text-sm sm:text-base mt-1"></p>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button
-          id="btn-otp-drawer"
-          type="button"
-          class="hidden px-4 py-2.5 rounded-xl bg-amber-400 text-emerald-950 font-semibold text-sm hover:bg-amber-300 transition shadow-lg cursor-pointer"
-        >
-          🔒 Host OTP Desk
-        </button>
-        <button
-          id="btn-share-state"
-          type="button"
-          class="px-4 py-2.5 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 text-amber-100 border border-amber-300/30 font-medium text-sm transition cursor-pointer"
-        >
-          🔗 Share Draw Link
-        </button>
-      </div>
+      <div id="header-actions" class="flex flex-wrap items-center gap-2.5"></div>
     </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="flex gap-2 mb-6 overflow-x-auto pb-1" aria-label="Primary sections">
-      <button
-        data-tab="reveal"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-amber-400 text-emerald-950"
-      >
-        🎁 OTP Reveal &amp; Card
-      </button>
-      <button
-        data-tab="organizer"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer dark-glass text-amber-100 hover:bg-emerald-900/80"
-      >
-        🎲 Draw &amp; Organizer
-      </button>
-      <button
-        data-tab="rules"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer dark-glass text-amber-100 hover:bg-emerald-900/80"
-      >
-        🎄 Dec 25 Checklist &amp; Rules
-      </button>
-    </nav>
+    <!-- LANDING VIEW -->
+    <main id="view-landing" class="hidden space-y-6">
+      <section class="festive-card rounded-3xl p-6 sm:p-10 text-center space-y-4">
+        <div class="text-5xl">🎁</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-emerald-950">Looking for your Secret Santa match?</h2>
+        <p id="landing-message" class="text-sm sm:text-base text-emerald-900/80 max-w-xl mx-auto">
+          Open the <strong>personal link</strong> your host sent you on WhatsApp, then enter your 6-digit code.
+          Every friend gets their own link, so nobody can peek at anyone else’s match.
+        </p>
+        <div class="pt-2 flex flex-wrap justify-center gap-2">
+          <a href="#host" class="btn px-5 py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-50 font-semibold text-sm">🎅 I’m the host – set up a draw</a>
+        </div>
+      </section>
+    </main>
 
-    <!-- TAB 1: OTP REVEAL & INTERACTIVE CARD -->
-    <section id="tab-reveal" class="tab-panel space-y-6">
-      <div class="festive-card rounded-3xl p-5 sm:p-8">
+    <!-- PLAYER VIEW -->
+    <main id="view-player" class="hidden space-y-6">
+      <section class="festive-card rounded-3xl p-5 sm:p-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-emerald-950/10 pb-5 mb-6">
           <div>
-            <h2 class="font-display text-2xl font-bold text-emerald-950">Claim Your Secret Match</h2>
-            <p class="text-sm text-emerald-900/75 mt-0.5">
-              Pick your name, verify your 6-digit one-time OTP, and scratch or break the wax seal.
-            </p>
+            <h2 class="font-display text-2xl font-bold text-emerald-950">Hi <span id="p-name">friend</span> 👋</h2>
+            <p class="text-sm text-emerald-900/75 mt-0.5">Enter your 6-digit code, then scratch the gold foil to meet your match.</p>
           </div>
           <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-red-700/10 text-red-900 text-xs font-semibold">
-            <span>🎁</span>
-            <span>Wrap &amp; place under the tree on Dec 25</span>
+            <span>🎟️</span><span id="p-draw-id">Draw #—</span>
           </div>
         </div>
 
-        <!-- Step 1: Player Selector -->
-        <div class="mb-6">
-          <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900/70 mb-2.5">
-            1. Select Your Name
-          </label>
-          <div id="player-pills" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5"></div>
-        </div>
-
-        <!-- Step 2: OTP Verification / Revealed Card -->
-        <div id="reveal-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left: OTP Gate -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Code gate -->
           <div class="lg:col-span-5 bg-emerald-950/[0.04] border border-emerald-950/10 rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-emerald-950 text-base">2. 6-Digit OTP Verification</h3>
-              <span id="player-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-950">
-                Pending
-              </span>
-            </div>
-
-            <p class="text-xs text-emerald-900/75 leading-relaxed">
-              Enter the 6-digit OTP sent to <strong id="selected-player-label" class="text-emerald-950">Manasa</strong>.
-              (Hosts can open <strong>Host OTP Desk</strong> via <code class="font-mono">?host=1</code> and the host PIN to copy each friend’s OTP for WhatsApp.)
-            </p>
-
-            <div>
-              <label for="otp-input" class="block text-xs font-medium text-emerald-900/80 mb-1.5">
-                One-Time Passcode
-              </label>
-              <input
-                id="otp-input"
-                type="text"
-                inputmode="numeric"
-                maxlength="6"
-                placeholder="000000"
-                class="w-full px-4 py-3 rounded-xl bg-white border border-emerald-950/20 text-emerald-950 font-mono text-xl tracking-[0.35em] text-center focus:outline-none focus:ring-2 focus:ring-red-700"
-              />
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <button
-                id="btn-verify-otp"
-                type="button"
-                class="flex-1 py-3 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition cursor-pointer"
-              >
-                Verify &amp; Unlock
-              </button>
-              <button
-                id="btn-rotate-otp"
-                type="button"
-                class="py-3 px-3.5 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 font-medium text-xs transition cursor-pointer"
-                title="Generate a fresh 6-digit OTP for this player"
-              >
-                Rotate OTP
-              </button>
-            </div>
-
-            <div id="otp-feedback" class="text-xs font-medium min-h-[1.25rem] text-red-700"></div>
-
-            <!-- Anonymous Whisper / Hint Box for Selected Player -->
-            <div class="pt-3 border-t border-emerald-950/10 space-y-2">
-              <label for="whisper-input" class="block text-xs font-semibold text-emerald-950">
-                🤫 Anonymous Hint / Allergy Note for Your Santa
-              </label>
-              <div class="flex gap-2">
-                <input
-                  id="whisper-input"
-                  type="text"
-                  maxlength="140"
-                  placeholder="e.g., Love books & coffee, no mugs, under ₹500"
-                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-950/15 text-xs text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-700"
-                />
-                <button
-                  id="btn-save-whisper"
-                  type="button"
-                  class="px-3 py-2 rounded-xl bg-emerald-900 text-amber-50 text-xs font-semibold hover:bg-emerald-800 transition cursor-pointer"
-                >
-                  Save
-                </button>
+            <div id="gate-block" class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-emerald-950 text-base">Your 6-digit code</h3>
+                <span id="p-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-700/15 text-red-900">Locked</span>
               </div>
-              <p id="whisper-saved-preview" class="text-[11px] text-emerald-900/70 italic"></p>
+              <form id="code-form" class="space-y-3" autocomplete="off">
+                <label for="code-input" class="sr-only">6-digit code</label>
+                <input id="code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000"
+                  autocomplete="one-time-code"
+                  class="w-full px-4 py-3 rounded-xl bg-white border border-emerald-950/20 text-emerald-950 font-mono text-2xl tracking-[0.35em] text-center focus:outline-none focus:ring-2 focus:ring-red-700" />
+                <button id="btn-unlock" type="submit" class="btn w-full py-3 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm">
+                  Unlock my card
+                </button>
+              </form>
+              <div id="code-feedback" class="text-xs font-semibold min-h-[1.25rem] text-red-700" role="status"></div>
+              <p class="text-[11px] text-emerald-900/60 leading-relaxed">The code is in the same WhatsApp message as your link. Lost it? Ask the host for a new one.</p>
+            </div>
+
+            <!-- After reveal actions -->
+            <div id="after-block" class="hidden space-y-4">
+              <div>
+                <h3 class="font-semibold text-emerald-950 text-base">Got it? 🎉</h3>
+                <p class="text-xs text-emerald-900/75 mt-1">Let the host know you’ve seen your match, and send a hint for <em>your</em> Secret Santa.</p>
+              </div>
+              <button id="btn-tell-host" type="button" class="btn w-full py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-50 font-semibold text-sm">
+                ✅ Tell the host I’ve opened it
+              </button>
+              <div class="pt-3 border-t border-emerald-950/10 space-y-2">
+                <label for="hint-input" class="block text-xs font-semibold text-emerald-950">🤫 A hint for whoever is gifting you</label>
+                <textarea id="hint-input" rows="2" maxlength="160" placeholder="e.g. Love books & coffee, no mugs please"
+                  class="field text-xs"></textarea>
+                <button id="btn-send-hint" type="button" class="btn w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold text-xs">
+                  Send hint to host on WhatsApp
+                </button>
+                <p class="text-[11px] text-emerald-900/60">The host forwards it to your Santa without telling you who it is.</p>
+              </div>
             </div>
           </div>
 
-          <!-- Right: Scratch / Wax-Seal Gift Card -->
+          <!-- Gift card -->
           <div class="lg:col-span-7">
-            <div id="gift-card-stage" class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-red-950 text-amber-50 p-6 sm:p-8 min-h-[340px] flex flex-col justify-between border border-amber-300/35 shadow-xl">
-              <!-- Top Card Metadata -->
-              <div class="flex items-center justify-between gap-2 z-10">
-                <span class="text-xs uppercase tracking-widest text-amber-200/90 font-semibold">
-                  North Pole Registry • 2026
-                </span>
-                <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold">
-                  Budget &lt; ₹500
-                </span>
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-red-950 text-amber-50 p-6 sm:p-8 min-h-[340px] flex flex-col justify-between border border-amber-300/35 shadow-xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs uppercase tracking-widest text-amber-200/90 font-semibold">North Pole Registry</span>
+                <span id="p-budget-chip" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold">Budget</span>
               </div>
 
-              <!-- Locked Overlay (Before OTP verification) -->
-              <div id="card-locked-overlay" class="my-auto py-8 flex flex-col items-center text-center z-10">
-                <button
-                  id="btn-seal-prompt"
-                  type="button"
-                  class="wax-seal w-24 h-24 rounded-full flex flex-col items-center justify-center text-amber-100 font-display font-bold text-sm tracking-wide mb-4 cursor-pointer"
-                >
+              <div id="card-locked" class="my-auto py-8 flex flex-col items-center text-center">
+                <button id="btn-seal" type="button" class="wax-seal btn w-24 h-24 rounded-full flex flex-col items-center justify-center text-amber-100 font-display font-bold text-sm mb-4">
                   <span class="text-2xl leading-none">❄️</span>
-                  <span class="text-[10px] uppercase tracking-wider mt-1">OTP Lock</span>
+                  <span class="text-[10px] uppercase tracking-wider mt-1">Sealed</span>
                 </button>
-                <p class="font-display text-xl font-semibold text-amber-100">
-                  Sealed Until OTP Verified
-                </p>
-                <p class="text-xs sm:text-sm text-emerald-100/75 max-w-sm mt-1">
-                  Verify your 6-digit one-time passcode on the left to scratch open your Secret Santa match.
-                </p>
+                <p class="font-display text-xl font-semibold text-amber-100">Sealed until you enter your code</p>
+                <p class="text-xs sm:text-sm text-emerald-100/75 max-w-sm mt-1">Your match is encrypted inside your link. Only your code can open it.</p>
               </div>
 
-              <!-- Scratch-to-Reveal Layer (After OTP verification) -->
-              <div id="card-scratch-zone" class="hidden my-auto py-4 z-10">
-                <div class="relative rounded-2xl overflow-hidden bg-amber-50 text-emerald-950 p-6 sm:p-8 text-center border-2 border-amber-300">
-                  <p class="text-xs uppercase tracking-widest font-bold text-red-700 mb-1">
-                    You Are Secret Santa For
-                  </p>
-                  <h3 id="revealed-recipient" class="font-display text-4xl sm:text-5xl font-bold text-emerald-950 my-2">
-                    —
-                  </h3>
-                  <p id="revealed-recipient-hint" class="text-xs sm:text-sm text-emerald-900/75 max-w-md mx-auto mt-2">
-                    No whisper note left yet — surprise them with something thoughtful under ₹500!
-                  </p>
-
-                  <!-- Scratch Canvas Overlay -->
-                  <canvas
-                    id="scratch-canvas"
-                    class="absolute inset-0 w-full h-full cursor-crosshair touch-none"
-                    aria-label="Scratch to reveal your Secret Santa match"
-                  ></canvas>
+              <div id="card-scratch" class="hidden my-auto py-4">
+                <div id="scratch-wrap" class="relative rounded-2xl overflow-hidden bg-amber-50 text-emerald-950 p-6 sm:p-8 text-center border-2 border-amber-300 select-none">
+                  <p class="text-xs uppercase tracking-widest font-bold text-red-700 mb-1">You are Secret Santa for</p>
+                  <h3 id="recipient-name" class="font-display text-4xl sm:text-5xl font-bold text-emerald-950 my-2 break-words">—</h3>
+                  <p id="recipient-hint" class="text-xs sm:text-sm text-emerald-900/75 max-w-md mx-auto mt-2"></p>
+                  <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full cursor-crosshair" aria-label="Scratch to reveal your Secret Santa match"></canvas>
                 </div>
-
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100/90">
-                  <span id="scratch-progress-text">Scratch the gold foil (or tap Reveal Now)</span>
-                  <button
-                    id="btn-instant-scratch"
-                    type="button"
-                    class="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 font-semibold transition cursor-pointer"
-                  >
-                    ✨ Reveal Foil Now
+                  <span id="scratch-status">Scratch the gold foil with your finger or mouse</span>
+                  <button id="btn-reveal-now" type="button" class="btn px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 font-semibold">
+                    ✨ Reveal now
                   </button>
                 </div>
               </div>
 
-              <!-- Footer Reminder -->
-              <div class="pt-4 border-t border-amber-200/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-emerald-100/80 z-10">
-                <span>🎄 Buy &lt; ₹500 • Wrap neatly • Under the tree on Dec 25</span>
-                <span id="viewed-status-text" class="font-semibold text-amber-300">Not yet opened</span>
+              <div class="pt-4 border-t border-amber-200/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-emerald-100/80">
+                <span id="p-footer">🎄 Wrap neatly • Under the tree on gift day</span>
+                <span id="p-opened" class="font-semibold text-amber-300">Not yet opened</span>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <!-- TAB 2: ORGANIZER & DRAW SETUP -->
-    <section id="tab-organizer" class="tab-panel hidden space-y-6">
-      <div class="festive-card rounded-3xl p-5 sm:p-8 space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-emerald-950/10 pb-5">
+    <!-- HOST VIEW -->
+    <main id="view-host" class="hidden space-y-6">
+      <section class="festive-card rounded-3xl p-5 sm:p-8 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 border-b border-emerald-950/10 pb-4">
           <div>
-            <h2 class="font-display text-2xl font-bold text-emerald-950">Draw &amp; Organizer Controls</h2>
-            <p class="text-sm text-emerald-900/75 mt-0.5">
-              True derangement cycle (nobody gets themselves, no exclusions). Pairings stay hidden behind per-player OTPs.
+            <h2 class="font-display text-2xl font-bold text-emerald-950">🎅 Host setup</h2>
+            <p class="text-sm text-emerald-900/75 mt-0.5 max-w-2xl">
+              The full draw lives <strong>only on this device</strong>. Each friend gets a personal link containing just their own match,
+              encrypted with their 6-digit code — nobody can read anyone else’s pairing from a link or the page source.
             </p>
           </div>
+          <button id="btn-toggle-setup" type="button" class="btn hidden shrink-0 px-3 py-2 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 text-xs font-semibold">Edit setup</button>
+        </div>
+
+        <div id="setup-body" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div><label class="label" for="in-title">Event name</label><input id="in-title" class="field" maxlength="60" /></div>
+            <div><label class="label" for="in-host">Host name</label><input id="in-host" class="field" maxlength="40" /></div>
+            <div><label class="label" for="in-phone">Host WhatsApp (optional)</label><input id="in-phone" class="field" inputmode="tel" placeholder="919876543210" maxlength="16" /></div>
+            <div><label class="label" for="in-budget">Budget cap (₹)</label><input id="in-budget" class="field" type="number" min="1" step="1" /></div>
+            <div><label class="label" for="in-date">Gift day</label><input id="in-date" class="field" type="date" /></div>
+            <div class="flex items-end">
+              <label class="flex items-start gap-2 text-xs text-emerald-950 cursor-pointer">
+                <input id="in-nomutual" type="checkbox" class="mt-0.5 accent-red-700" />
+                <span><strong>One big gift circle</strong><br /><span class="text-emerald-900/70">No two people gift each other – makes guessing harder.</span></span>
+              </label>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="label" for="in-players">Players – one per line (optional: <code>Name | hint</code>)</label>
+              <textarea id="in-players" class="field font-mono text-xs" rows="7"></textarea>
+            </div>
+            <div>
+              <label class="label" for="in-exclusions">Never pair (optional, one pair per line)</label>
+              <textarea id="in-exclusions" class="field font-mono text-xs" rows="7" placeholder="Vignesh & Ranjani"></textarea>
+              <p class="text-[11px] text-emerald-900/60 mt-1">Handy for couples or siblings. Blocks both directions.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btn-run-draw" type="button" class="btn px-5 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm">🎲 Run the draw</button>
+            <span id="setup-error" class="text-xs font-semibold text-red-700" role="status"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="draw-panel" class="hidden festive-card rounded-3xl p-5 sm:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-emerald-950/10 pb-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-emerald-950">Send the invites</h2>
+            <p id="draw-meta" class="text-sm text-emerald-900/75 mt-0.5"></p>
+          </div>
           <div class="flex flex-wrap gap-2">
-            <button
-              id="btn-reshuffle-draw"
-              type="button"
-              class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition cursor-pointer"
-            >
-              🎲 Shuffle &amp; Lock Draw
-            </button>
-            <button
-              id="btn-reset-all"
-              type="button"
-              class="px-4 py-2.5 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 font-semibold text-sm transition cursor-pointer"
-            >
-              ♻️ Reset All State
-            </button>
+            <button id="btn-peek" type="button" class="btn px-3.5 py-2 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 text-xs font-semibold">👀 Peek at pairings</button>
+            <button id="btn-reset" type="button" class="btn px-3.5 py-2 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 text-xs font-semibold">♻️ Delete draw</button>
           </div>
         </div>
 
-        <!-- Event Parameters Summary -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 p-4">
-            <div class="text-xs uppercase font-bold text-emerald-900/60">Budget Cap</div>
-            <div class="font-display text-2xl font-bold text-emerald-950 mt-1">Under ₹500</div>
-            <div class="text-xs text-emerald-900/75 mt-0.5">Strictly &lt; ₹500 per gift</div>
+            <div class="text-xs uppercase font-bold text-emerald-900/60">Budget cap</div>
+            <div id="stat-budget" class="font-display text-2xl font-bold text-emerald-950 mt-1">—</div>
           </div>
           <div class="rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 p-4">
-            <div class="text-xs uppercase font-bold text-emerald-900/60">Tree Drop Date</div>
-            <div class="font-display text-2xl font-bold text-emerald-950 mt-1">December 25</div>
-            <div class="text-xs text-emerald-900/75 mt-0.5">Packed &amp; placed under the tree</div>
+            <div class="text-xs uppercase font-bold text-emerald-900/60">Gift day</div>
+            <div id="stat-date" class="font-display text-2xl font-bold text-emerald-950 mt-1">—</div>
           </div>
           <div class="rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 p-4">
-            <div class="text-xs uppercase font-bold text-emerald-900/60">Reveal Progress</div>
-            <div id="organizer-reveal-count" class="font-display text-2xl font-bold text-emerald-950 mt-1">0 / 6</div>
-            <div class="text-xs text-emerald-900/75 mt-0.5">Verified via 6-digit OTP</div>
+            <div class="text-xs uppercase font-bold text-emerald-900/60">Confirmed opened</div>
+            <div id="stat-opened" class="font-display text-2xl font-bold text-emerald-950 mt-1">0 / 0</div>
+            <div class="text-[11px] text-emerald-900/70 mt-0.5">Tick when a friend confirms on WhatsApp</div>
           </div>
         </div>
 
-        <!-- Player OTP & Status Table -->
         <div class="overflow-x-auto rounded-2xl border border-emerald-950/10">
-          <table class="w-full text-left border-collapse text-sm">
+          <table class="w-full text-left border-collapse text-sm min-w-[720px]">
             <thead>
               <tr class="bg-emerald-950/[0.05] text-emerald-950 text-xs uppercase tracking-wider">
-                <th class="py-3 px-4">Player</th>
-                <th class="py-3 px-4">6-Digit OTP</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4 text-right">Actions</th>
+                <th class="py-3 px-4">Player &amp; hint for their Santa</th>
+                <th class="py-3 px-4">Code</th>
+                <th class="py-3 px-4">Opened</th>
+                <th class="py-3 px-4 text-right">Invite</th>
               </tr>
             </thead>
-            <tbody id="organizer-table-body" class="divide-y divide-emerald-950/10"></tbody>
+            <tbody id="host-table" class="divide-y divide-emerald-950/10"></tbody>
           </table>
         </div>
 
-        <!-- Export / Import JSON Backup -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div class="rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 p-4 space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-emerald-950 text-sm">Export Draw Backup (JSON)</h3>
-              <button
-                id="btn-copy-json"
-                type="button"
-                class="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
-              >
-                Copy JSON
-              </button>
-            </div>
-            <textarea
-              id="export-json-box"
-              readonly
-              rows="4"
-              class="w-full rounded-xl bg-white border border-emerald-950/15 p-2.5 font-mono text-[11px] text-emerald-950"
-            ></textarea>
+        <div id="pairings-box" class="hidden rounded-2xl bg-red-700/5 border border-red-700/20 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-semibold text-red-900 text-sm">Pairings (host eyes only)</h3>
+            <button id="btn-hide-pairings" type="button" class="btn text-xs font-semibold text-red-800 hover:underline">Hide</button>
           </div>
-          <div class="rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 p-4 space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-emerald-950 text-sm">Import Draw Backup (JSON)</h3>
-              <button
-                id="btn-import-json"
-                type="button"
-                class="px-3 py-1 rounded-lg bg-emerald-900 text-amber-50 text-xs font-semibold hover:bg-emerald-800 transition cursor-pointer"
-              >
-                Load Backup
-              </button>
-            </div>
-            <textarea
-              id="import-json-box"
-              rows="4"
-              placeholder="Paste exported JSON state here to sync across devices..."
-              class="w-full rounded-xl bg-white border border-emerald-950/15 p-2.5 font-mono text-[11px] text-emerald-950"
-            ></textarea>
+          <ul id="pairings-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-emerald-950"></ul>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="font-semibold text-emerald-950 text-sm">Backup / move to another device</h3>
+            <p class="text-[11px] text-emerald-900/70">The backup file contains every pairing and code – keep it to yourself.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export" type="button" class="btn px-3 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-50 text-xs font-semibold">⬇️ Download backup</button>
+            <label class="btn px-3 py-2 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 text-xs font-semibold">
+              ⬆️ Restore backup<input id="in-import" type="file" accept="application/json,.json" class="hidden" />
+            </label>
           </div>
         </div>
+      </section>
+    </main>
+
+    <!-- RULES (shown in all views) -->
+    <section class="festive-card rounded-3xl p-5 sm:p-8 space-y-5 mt-6">
+      <div>
+        <h2 class="font-display text-2xl font-bold text-emerald-950">Gift day rules &amp; checklist</h2>
+        <p class="text-sm text-emerald-900/75 mt-0.5">Tick them off as you go. Saved on this device only.</p>
       </div>
+      <div id="rules-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB 3: PARTY CHECKLIST & RULES -->
-    <section id="tab-rules" class="tab-panel hidden space-y-6">
-      <div class="festive-card rounded-3xl p-5 sm:p-8 space-y-6">
-        <div>
-          <h2 class="font-display text-2xl font-bold text-emerald-950">December 25 Party Rules &amp; Checklist</h2>
-          <p class="text-sm text-emerald-900/75 mt-0.5">
-            Keep the surprise alive until everyone is together around the tree.
-          </p>
-        </div>
+    <p class="text-center text-[11px] text-emerald-100/50 mt-6">Made with 🎄 for friends. No server, no tracking – everything stays in your browser.</p>
+  </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10">
-            <span class="text-2xl leading-none mt-0.5" aria-hidden="true">💰</span>
-            <div>
-              <div class="font-semibold text-emerald-950 text-sm">1. Budget Strictly &lt; ₹500</div>
-              <p class="text-xs text-emerald-900/75 mt-0.5">Creativity &gt; price tag. Keep receipts or check totals before checkout.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10">
-            <span class="text-2xl leading-none mt-0.5" aria-hidden="true">🎁</span>
-            <div>
-              <div class="font-semibold text-emerald-950 text-sm">2. Buy &amp; Pack / Wrap Neatly</div>
-              <p class="text-xs text-emerald-900/75 mt-0.5">Add a gift tag with only the recipient’s name — stay Secret Santa!</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10">
-            <span class="text-2xl leading-none mt-0.5" aria-hidden="true">🎄</span>
-            <div>
-              <div class="font-semibold text-emerald-950 text-sm">3. Under the Tree on Dec 25</div>
-              <p class="text-xs text-emerald-900/75 mt-0.5">Bring and place your wrapped gift under the Christmas tree when we meet.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10">
-            <span class="text-2xl leading-none mt-0.5" aria-hidden="true">🎅</span>
-            <div>
-              <div class="font-semibold text-emerald-950 text-sm">4. Open Together at the Party</div>
-              <p class="text-xs text-emerald-900/75 mt-0.5">No early peeking! Unwrap together during the party and guess your Santa.</p>
-            </div>
-          </div>
-        </div>
-
-  <!-- HOST OTP DESK DRAWER / MODAL -->
-  <div id="otp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="festive-card rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-emerald-950/10 pb-3">
-        <div>
-          <h3 class="font-display text-xl font-bold text-emerald-950">Host OTP Desk</h3>
-          <p class="text-xs text-emerald-900/75">Copy each friend’s WhatsApp invite + 6-digit OTP.</p>
-        </div>
-        <button id="btn-close-otp-modal" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-950/10 text-emerald-950 text-xs font-bold cursor-pointer">
-          ✕ Close
-        </button>
+  <!-- Confirm modal -->
+  <div id="modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="festive-card rounded-3xl max-w-md w-full p-6 space-y-4 pop">
+      <h3 id="modal-title" class="font-display text-xl font-bold text-emerald-950"></h3>
+      <p id="modal-body" class="text-sm text-emerald-900/80 whitespace-pre-line"></p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" type="button" class="btn px-4 py-2 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 text-sm font-semibold">Cancel</button>
+        <button id="modal-ok" type="button" class="btn px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold">OK</button>
       </div>
-      <div id="otp-modal-list" class="space-y-2.5"></div>
     </div>
   </div>
 
   <script>
-    (function () {
-      const PLAYERS = ['Manasa', 'Vignesh', 'Arvind', 'Ranjani', 'Kaushik', 'Apoorva'];
-      const STORAGE_KEY = 'secret_santa_6_squad_v1';
-      const HOST_PIN = '251226';
-      const HOST_SESSION_KEY = 'secret_santa_host_unlocked_v1';
+  (function () {
+    'use strict';
 
-      // Default state builder
-      function generateOtp() {
-        return String(Math.floor(100000 + Math.random() * 900000));
+    // ---------- Config ----------
+    const HOST_KEY = 'ss_host_v2';
+    const CHECKLIST_KEY = 'ss_checklist_v2';
+    const LEGACY_KEYS = ['secret_santa_6_squad_v1', 'secret_santa_host_unlocked_v1'];
+    const PBKDF2_ITERATIONS = 310000;
+    const DEFAULTS = {
+      title: 'Secret Santa Exchange ❄️🎄',
+      host: 'Amru',
+      phone: '',
+      budget: 500,
+      date: '2026-12-25',
+      noMutual: true,
+      players: ['Manasa', 'Vignesh', 'Arvind', 'Ranjani', 'Kaushik', 'Apoorva'],
+      exclusions: ''
+    };
+
+    // ---------- Small helpers ----------
+    const $ = (sel) => document.querySelector(sel);
+    const te = new TextEncoder();
+    const td = new TextDecoder();
+
+    function h(tag, props, ...kids) {
+      const el = document.createElement(tag);
+      for (const [k, v] of Object.entries(props || {})) {
+        if (v === false || v == null) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'checked' || k === 'value') el[k] = v;
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : v);
       }
+      kids.flat().forEach((c) => { if (c != null && c !== false) el.append(c instanceof Node ? c : String(c)); });
+      return el;
+    }
 
-      // True derangement algorithm (nobody matches themselves)
-      function generateDerangement(names) {
-        const n = names.length;
-        let assignments = {};
-        let valid = false;
-        let attempts = 0;
+    const store = {
+      get(key, fallback = null) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+      },
+      del(key) { try { localStorage.removeItem(key); } catch {} }
+    };
 
-        while (!valid && attempts < 500) {
-          attempts++;
-          const pool = [...names];
-          // Fisher-Yates shuffle
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
-          }
-          valid = true;
-          const temp = {};
-          for (let i = 0; i < n; i++) {
-            if (pool[i] === names[i]) {
-              valid = false;
-              break;
-            }
-            temp[names[i]] = pool[i];
-          }
-          if (valid) assignments = temp;
-        }
-        return assignments;
-      }
+    function showToast(message, tone = 'info') {
+      const colors = tone === 'success' ? 'bg-emerald-900 text-amber-50 border-amber-300/40'
+        : tone === 'error' ? 'bg-red-800 text-white border-red-300/40'
+        : 'bg-emerald-950 text-amber-100 border-amber-300/30';
+      const el = h('div', { class: `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${colors}`, text: message });
+      $('#toast-container').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
+    }
 
-      function createDefaultState() {
-        const assignments = generateDerangement(PLAYERS);
-        const otps = {};
-        const verified = {};
-        const revealed = {};
-        const whispers = {};
-
-        PLAYERS.forEach((name) => {
-          otps[name] = generateOtp();
-          verified[name] = false;
-          revealed[name] = false;
-          whispers[name] = '';
-        });
-
-        return {
-          version: 1,
-          budgetCap: 500,
-          eventDate: '2026-12-25',
-          players: [...PLAYERS],
-          assignments,
-          otps,
-          verified,
-          revealed,
-          whispers,
-          rules: { budget: false, wrap: false, tree: false, party: false },
-          createdAt: new Date().toISOString()
+    function ask(title, body, okLabel = 'OK') {
+      return new Promise((resolve) => {
+        const modal = $('#modal');
+        $('#modal-title').textContent = title;
+        $('#modal-body').textContent = body;
+        $('#modal-ok').textContent = okLabel;
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        const close = (val) => {
+          modal.classList.add('hidden'); modal.classList.remove('flex');
+          $('#modal-ok').onclick = $('#modal-cancel').onclick = null;
+          document.removeEventListener('keydown', onKey);
+          resolve(val);
         };
-      }
+        const onKey = (e) => { if (e.key === 'Escape') close(false); };
+        document.addEventListener('keydown', onKey);
+        $('#modal-ok').onclick = () => close(true);
+        $('#modal-cancel').onclick = () => close(false);
+        $('#modal-cancel').focus();
+      });
+    }
 
-      // Load from URL hash if present, else localStorage, else default
-      function loadState() {
-        try {
-          if (window.location.hash && window.location.hash.startsWith('#draw=')) {
-            const encoded = window.location.hash.slice(6);
-            const jsonStr = decodeURIComponent(escape(atob(encoded)));
-            const parsed = JSON.parse(jsonStr);
-            if (parsed && Array.isArray(parsed.players) && parsed.assignments) {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-              return parsed;
-            }
-          }
-        } catch (err) {
-          console.warn('Hash state parse failed:', err);
-        }
-
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (parsed && Array.isArray(parsed.players) && parsed.assignments) {
-              return parsed;
-            }
-          }
-        } catch (err) {
-          console.warn('Storage read failed:', err);
-        }
-
-        const fresh = createDefaultState();
-        saveState(fresh, false);
-        return fresh;
-      }
-
-      function saveState(nextState, updateHash = true) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-          if (updateHash) {
-            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(nextState))));
-            window.history.replaceState(null, '', '#draw=' + encoded);
-          }
-        } catch (err) {
-          console.warn('Save failed:', err);
-        }
-      }
-
-      let state = loadState();
-      let selectedPlayer = PLAYERS[0];
-
-      // Toast helper (no alert())
-      function showToast(message, tone = 'info') {
-        const container = document.getElementById('toast-container');
-        const el = document.createElement('div');
-        const colors =
-          tone === 'success'
-            ? 'bg-emerald-900 text-amber-50 border-amber-300/40'
-            : tone === 'error'
-            ? 'bg-red-800 text-white border-red-300/40'
-            : 'bg-emerald-950 text-amber-100 border-amber-300/30';
-        el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all ${colors}`;
-        el.textContent = message;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          setTimeout(() => el.remove(), 250);
-        }, 3200);
-      }
-
-      // Confetti burst
-      function launchConfetti() {
-        const palette = ['#d8a648', '#dc2626', '#16a34a', '#fef3c7', '#f59e0b'];
-        for (let i = 0; i < 42; i++) {
-          const piece = document.createElement('div');
-          piece.className = 'confetti-piece';
-          piece.style.left = Math.random() * 100 + 'vw';
-          piece.style.background = palette[i % palette.length];
-          piece.style.animationDuration = 1.8 + Math.random() * 1.8 + 's';
-          piece.style.animationDelay = Math.random() * 0.35 + 's';
-          document.body.appendChild(piece);
-          setTimeout(() => piece.remove(), 4000);
-        }
-      }
-
-      // Clipboard helper (iframe-safe)
-      function copyText(text, successMsg = 'Copied to clipboard!') {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
-        } else {
-          fallbackCopy(text, successMsg);
-        }
-      }
-
-      function fallbackCopy(text, successMsg) {
-        const ta = document.createElement('textarea');
+    async function copyText(text, successMsg = 'Copied!') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg, 'success');
+      } catch {
+        const ta = h('textarea', { style: 'position:fixed;opacity:0' });
         ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMsg, 'success');
-        } catch {
-          showToast('Could not copy automatically.', 'error');
-        }
-        document.body.removeChild(ta);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
+        ta.remove();
+        showToast(ok ? successMsg : 'Could not copy automatically – please copy manually.', ok ? 'success' : 'error');
       }
+    }
 
-      // Tabs
-     const organizerTabBtn = document.querySelector('.tab-btn[data-tab="organizer"]');
+    function openWhatsApp(text, phone = '') {
+      const digits = String(phone || '').replace(/\D/g, '');
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener');
+    }
 
-      function switchToTab(target) {
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          b.className =
-            'tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer dark-glass text-amber-100 hover:bg-emerald-900/80';
-        });
-        const activeBtn = document.querySelector(`.tab-btn[data-tab="${target}"]`);
-        if (activeBtn) {
-          activeBtn.className =
-            'tab-btn px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-amber-400 text-emerald-950';
-        }
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
-        });
+    function launchConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const palette = ['#d8a648', '#dc2626', '#16a34a', '#fef3c7', '#f59e0b'];
+      for (let i = 0; i < 48; i++) {
+        const piece = h('div', { class: 'confetti-piece' });
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = palette[i % palette.length];
+        piece.style.animationDuration = 1.8 + Math.random() * 1.8 + 's';
+        piece.style.animationDelay = Math.random() * 0.35 + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4200);
       }
+    }
 
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          if (target === 'organizer' && !isHostUnlocked()) {
-            const entered = window.prompt('Enter Host PIN to open Draw & Organizer:');
-            if (entered === null) return;
-            if (entered.trim() !== HOST_PIN) {
-              showToast('Incorrect Host PIN.', 'error');
-              return;
-            }
-            try {
-              sessionStorage.setItem(HOST_SESSION_KEY, '1');
-            } catch {}
-            syncHostButtonVisibility();
-            showToast('Host controls unlocked.', 'success');
-          }
-          switchToTab(target);
+    function formatDate(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d)) return iso;
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
+    }
+
+    function setCountdown(iso) {
+      const chip = $('#countdown-chip');
+      const target = new Date(iso + 'T00:00:00');
+      if (isNaN(target)) { chip.textContent = '🎄 Secret Santa'; return; }
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const days = Math.round((target - today) / 86400000);
+      chip.textContent = days > 1 ? `🎄 ${days} days to gift day – ${formatDate(iso)}`
+        : days === 1 ? `🎄 Gift day is tomorrow – ${formatDate(iso)}!`
+        : days === 0 ? '🎁 It’s gift day! Open them together 🎁'
+        : `🎄 Gift day was ${formatDate(iso)}`;
+    }
+
+    // ---------- Secure randomness ----------
+    function randInt(max) {
+      const limit = Math.floor(0x100000000 / max) * max;
+      const buf = new Uint32Array(1);
+      do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+      return buf[0] % max;
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    const newCode = () => String(randInt(1000000)).padStart(6, '0');
+    const newDrawId = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randInt(31)]).join('');
+
+    // ---------- Base64url ----------
+    function b64uEncode(bytes) {
+      let s = '';
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64uDecode(str) {
+      let s = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    }
+
+    // ---------- Encryption (AES-GCM, key from 6-digit code via PBKDF2) ----------
+    async function deriveKey(code, salt, iterations) {
+      const base = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    }
+
+    async function sealTicket(name, code, secret, drawId, ev) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(code, salt, PBKDF2_ITERATIONS);
+      const ct = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv, additionalData: te.encode(drawId + '|' + name) },
+        key, te.encode(JSON.stringify(secret))
+      );
+      const ticket = { v: 2, n: name, id: drawId, ev, k: PBKDF2_ITERATIONS, s: b64uEncode(salt), i: b64uEncode(iv), c: b64uEncode(new Uint8Array(ct)) };
+      return b64uEncode(te.encode(JSON.stringify(ticket)));
+    }
+
+    function parseTicket(blob) {
+      const t = JSON.parse(td.decode(b64uDecode(blob)));
+      if (!t || t.v !== 2 || typeof t.n !== 'string' || typeof t.id !== 'string' || !t.s || !t.i || !t.c) throw new Error('bad ticket');
+      t.ev = t.ev && typeof t.ev === 'object' ? t.ev : {};
+      return t;
+    }
+
+    async function openTicket(t, code) {
+      const key = await deriveKey(code, b64uDecode(t.s), Number(t.k) || PBKDF2_ITERATIONS);
+      const pt = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64uDecode(t.i), additionalData: te.encode(t.id + '|' + t.n) },
+        key, b64uDecode(t.c)
+      );
+      const secret = JSON.parse(td.decode(pt));
+      if (!secret || typeof secret.to !== 'string') throw new Error('bad secret');
+      return secret;
+    }
+
+    const baseUrl = () => location.origin + location.pathname;
+    const ticketLink = (blob) => baseUrl() + '#s=' + blob;
+
+    // ---------- Rules checklist ----------
+    const RULES = [
+      { key: 'budget', icon: '💰', title: 'Stay under budget', body: 'Creativity beats price tag. Check the total before checkout.' },
+      { key: 'wrap', icon: '🎁', title: 'Buy & wrap neatly', body: 'Tag it with only the recipient’s name – stay secret!' },
+      { key: 'tree', icon: '🎄', title: 'Under the tree on gift day', body: 'Bring your wrapped gift and place it under the tree when we meet.' },
+      { key: 'party', icon: '🎅', title: 'Open together', body: 'No early peeking! Unwrap together and guess your Santa.' }
+    ];
+    function renderRules(budget) {
+      const saved = store.get(CHECKLIST_KEY, {});
+      const grid = $('#rules-grid');
+      grid.replaceChildren();
+      RULES.forEach((r, i) => {
+        const body = r.key === 'budget' ? `Strictly under ₹${budget}. ${r.body}` : r.body;
+        const box = h('input', {
+          type: 'checkbox', class: 'mt-1 w-4 h-4 accent-red-700 shrink-0', checked: Boolean(saved[r.key]),
+          onchange: (e) => { const s = store.get(CHECKLIST_KEY, {}); s[r.key] = e.target.checked; store.set(CHECKLIST_KEY, s); }
         });
+        grid.append(h('label', { class: 'flex items-start gap-3 p-4 rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10 cursor-pointer hover:bg-emerald-950/[0.07] transition' },
+          box,
+          h('span', { class: 'text-2xl leading-none', 'aria-hidden': 'true', text: r.icon }),
+          h('div', {},
+            h('div', { class: 'font-semibold text-emerald-950 text-sm', text: `${i + 1}. ${r.title}` }),
+            h('p', { class: 'text-xs text-emerald-900/75 mt-0.5', text: body })
+          )
+        ));
       });
+    }
 
-      // Scratch canvas logic
-      const scratchCanvas = document.getElementById('scratch-canvas');
-      const scratchCtx = scratchCanvas.getContext('2d');
-      let isScratching = false;
-      let foilCleared = false;
+    function setHeader(ev) {
+      $('#event-title').textContent = ev.t || DEFAULTS.title;
+      $('#event-subtitle').textContent = ev.h ? `Governed by Chief Christmas Officer – ${ev.h}.` : '';
+      setCountdown(ev.d || DEFAULTS.date);
+      document.title = (ev.t || 'Secret Santa') + ' 🎁';
+    }
 
-      function initScratchCanvas() {
-        const parent = scratchCanvas.parentElement;
-        if (!parent) return;
-        const rect = parent.getBoundingClientRect();
-        scratchCanvas.width = Math.max(240, Math.floor(rect.width));
-        scratchCanvas.height = Math.max(160, Math.floor(rect.height));
+    function showView(id) {
+      ['view-landing', 'view-player', 'view-host'].forEach((v) => $('#' + v).classList.toggle('hidden', v !== id));
+    }
 
-        foilCleared = Boolean(state.revealed[selectedPlayer]);
-        scratchCtx.globalCompositeOperation = 'source-over';
+    // =========================================================
+    // PLAYER VIEW
+    // =========================================================
+    function startPlayer(blob) {
+      let ticket;
+      try { ticket = parseTicket(blob); } catch {
+        startLanding('This link looks broken or incomplete. WhatsApp sometimes cuts long links – ask the host to resend yours, or copy the whole link into your browser.');
+        return;
+      }
+      showView('view-player');
+      const ev = ticket.ev;
+      const budget = Number(ev.b) || DEFAULTS.budget;
+      setHeader(ev);
+      renderRules(budget);
+      $('#p-name').textContent = ticket.n;
+      $('#p-draw-id').textContent = `Draw #${ticket.id}`;
+      $('#p-budget-chip').textContent = `Budget < ₹${budget}`;
+      $('#p-footer').textContent = `🎄 Buy < ₹${budget} • Wrap neatly • Under the tree on ${formatDate(ev.d || DEFAULTS.date)}`;
 
-        if (foilCleared) {
-          scratchCanvas.style.display = 'none';
-          document.getElementById('scratch-progress-text').textContent = '✨ Match revealed & locked in';
-          document.getElementById('viewed-status-text').textContent = 'Opened ✓';
+      const seenKey = `ss_seen_${ticket.id}_${ticket.n}`;
+      const triesKey = `ss_tries_${ticket.id}_${ticket.n}`;
+      const input = $('#code-input');
+      const feedback = $('#code-feedback');
+      const btn = $('#btn-unlock');
+
+      input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); });
+      $('#btn-seal').addEventListener('click', () => { input.focus(); showToast('Enter your 6-digit code to unlock.'); });
+
+      $('#code-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tries = store.get(triesKey, { n: 0, until: 0 });
+        if (Date.now() < tries.until) {
+          feedback.textContent = `Too many tries. Wait ${Math.ceil((tries.until - Date.now()) / 1000)}s and try again.`;
           return;
         }
-
-        scratchCanvas.style.display = 'block';
-        const grad = scratchCtx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
-        grad.addColorStop(0, '#e5bd67');
-        grad.addColorStop(0.5, '#c59234');
-        grad.addColorStop(1, '#f0d28b');
-        scratchCtx.fillStyle = grad;
-        scratchCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
-
-        scratchCtx.fillStyle = '#143628';
-        scratchCtx.font = '700 16px Inter, sans-serif';
-        scratchCtx.textAlign = 'center';
-        scratchCtx.fillText('SCRATCH GOLD FOIL TO REVEAL', scratchCanvas.width / 2, scratchCanvas.height / 2);
-        document.getElementById('scratch-progress-text').textContent = 'Scratch the gold foil (or tap Reveal Now)';
-      }
-
-      function scratchAt(clientX, clientY) {
-        if (!state.verified[selectedPlayer] || foilCleared) return;
-        const rect = scratchCanvas.getBoundingClientRect();
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-
-        scratchCtx.globalCompositeOperation = 'destination-out';
-        scratchCtx.beginPath();
-        scratchCtx.arc(x, y, 28, 0, Math.PI * 2);
-        scratchCtx.fill();
-
-        // Check cleared percentage
-        const pixels = scratchCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
-        let transparent = 0;
-        for (let i = 3; i < pixels.length; i += 16) {
-          if (pixels[i] === 0) transparent++;
-        }
-        const totalSampled = pixels.length / 16;
-        if (transparent / totalSampled > 0.42) {
-          completeReveal();
-        }
-      }
-
-      function completeReveal() {
-        if (foilCleared) return;
-        foilCleared = true;
-        state.revealed[selectedPlayer] = true;
-        saveState(state);
-        scratchCanvas.style.display = 'none';
-        document.getElementById('scratch-progress-text').textContent = '✨ Match revealed & locked in';
-        document.getElementById('viewed-status-text').textContent = 'Opened ✓';
-        launchConfetti();
-        renderOrganizer();
-        showToast(`Secret Santa match revealed for ${selectedPlayer}!`, 'success');
-      }
-
-      scratchCanvas.addEventListener('mousedown', (e) => {
-        isScratching = true;
-        scratchAt(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (isScratching) scratchAt(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        isScratching = false;
-      });
-      scratchCanvas.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        isScratching = true;
-        const t = e.touches[0];
-        scratchAt(t.clientX, t.clientY);
-      }, { passive: false });
-      scratchCanvas.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (!isScratching) return;
-        const t = e.touches[0];
-        scratchAt(t.clientX, t.clientY);
-      }, { passive: false });
-      scratchCanvas.addEventListener('touchend', () => {
-        isScratching = false;
-      });
-
-      document.getElementById('btn-instant-scratch').addEventListener('click', () => {
-        if (!state.verified[selectedPlayer]) return;
-        completeReveal();
-      });
-
-      // Render player selector pills
-      function renderPlayerPills() {
-        const container = document.getElementById('player-pills');
-        container.innerHTML = '';
-        PLAYERS.forEach((name) => {
-          const active = name === selectedPlayer;
-          const isDone = Boolean(state.revealed[name]);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `px-3 py-2.5 rounded-2xl text-sm font-semibold border transition flex items-center justify-between gap-1.5 cursor-pointer ${
-            active
-              ? 'bg-emerald-950 text-amber-200 border-emerald-950 shadow-md'
-              : 'bg-white text-emerald-950 border-emerald-950/15 hover:border-emerald-950/40'
-          }`;
-          btn.innerHTML = `<span>${name}</span><span class="text-xs">${isDone ? '✓' : '🔒'}</span>`;
-          btn.addEventListener('click', () => {
-            selectedPlayer = name;
-            document.getElementById('otp-input').value = '';
-            document.getElementById('otp-feedback').textContent = '';
-            renderRevealWorkspace();
-          });
-          container.appendChild(btn);
-        });
-      }
-
-      // Render reveal workspace
-      function renderRevealWorkspace() {
-        renderPlayerPills();
-        document.getElementById('selected-player-label').textContent = selectedPlayer;
-
-        const isVerified = Boolean(state.verified[selectedPlayer]);
-        const isRevealed = Boolean(state.revealed[selectedPlayer]);
-        const recipient = state.assignments[selectedPlayer] || '—';
-
-        const statusBadge = document.getElementById('player-status-badge');
-        if (isRevealed) {
-          statusBadge.textContent = 'Revealed ✓';
-          statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-700/15 text-emerald-900';
-        } else if (isVerified) {
-          statusBadge.textContent = 'OTP Verified';
-          statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/25 text-amber-950';
-        } else {
-          statusBadge.textContent = 'Pending OTP';
-          statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-red-700/15 text-red-900';
-        }
-
-        document.getElementById('card-locked-overlay').classList.toggle('hidden', isVerified);
-        document.getElementById('card-scratch-zone').classList.toggle('hidden', !isVerified);
-
-        document.getElementById('revealed-recipient').textContent = recipient;
-        const recipientHint = state.whispers[recipient];
-        document.getElementById('revealed-recipient-hint').textContent = recipientHint
-          ? `🤫 ${recipient}’s whisper note: "${recipientHint}"`
-          : `No whisper note left yet — surprise ${recipient} with something thoughtful under ₹500!`;
-
-        const myWhisper = state.whispers[selectedPlayer] || '';
-        document.getElementById('whisper-input').value = myWhisper;
-        document.getElementById('whisper-saved-preview').textContent = myWhisper
-          ? `Saved note for your Santa: "${myWhisper}"`
-          : '';
-
-        document.getElementById('viewed-status-text').textContent = isRevealed ? 'Opened ✓' : 'Not yet opened';
-
-        if (isVerified) {
-          requestAnimationFrame(initScratchCanvas);
-        }
-      }
-
-      // OTP Verify
-      document.getElementById('btn-verify-otp').addEventListener('click', () => {
-        const entered = document.getElementById('otp-input').value.trim();
-        const expected = state.otps[selectedPlayer];
-        const feedback = document.getElementById('otp-feedback');
-
-        if (entered === expected) {
-          state.verified[selectedPlayer] = true;
-          saveState(state);
-          feedback.className = 'text-xs font-semibold min-h-[1.25rem] text-emerald-800';
-          feedback.textContent = 'OTP verified! Scratch the card to meet your match.';
-          showToast(`OTP verified for ${selectedPlayer}!`, 'success');
-          renderRevealWorkspace();
-          renderOrganizer();
-        } else {
+        const code = input.value.trim();
+        if (!/^\d{6}$/.test(code)) { feedback.textContent = 'Codes are exactly 6 digits.'; return; }
+        btn.disabled = true; btn.textContent = 'Checking…'; feedback.textContent = '';
+        try {
+          const secret = await openTicket(ticket, code);
+          store.del(triesKey);
+          onUnlocked(secret);
+        } catch {
+          tries.n += 1;
+          if (tries.n >= 5) { tries.until = Date.now() + 30000 * Math.min(8, 2 ** (tries.n - 5)); }
+          store.set(triesKey, tries);
           feedback.className = 'text-xs font-semibold min-h-[1.25rem] text-red-700';
-          feedback.textContent = 'Incorrect 6-digit OTP. Check the Host OTP Desk.';
-          showToast('Incorrect OTP code.', 'error');
+          feedback.textContent = 'That code doesn’t match this link. Check the WhatsApp message from the host.';
+          input.select();
+        } finally {
+          btn.disabled = false; btn.textContent = 'Unlock my card';
         }
       });
 
-      document.getElementById('btn-seal-prompt').addEventListener('click', () => {
-        document.getElementById('otp-input').focus();
-        showToast('Enter your 6-digit OTP on the left to unlock.', 'info');
-      });
-
-      // Rotate OTP
-      document.getElementById('btn-rotate-otp').addEventListener('click', () => {
-        state.otps[selectedPlayer] = generateOtp();
-        state.verified[selectedPlayer] = false;
-        saveState(state);
-        document.getElementById('otp-input').value = '';
-        showToast(`New OTP generated for ${selectedPlayer}.`, 'success');
-        renderRevealWorkspace();
-        renderOrganizer();
-        renderOtpModal();
-      });
-
-      // Save whisper note
-      document.getElementById('btn-save-whisper').addEventListener('click', () => {
-        const val = document.getElementById('whisper-input').value.trim();
-        state.whispers[selectedPlayer] = val;
-        saveState(state);
-        showToast('Whisper note saved for your Santa!', 'success');
-        renderRevealWorkspace();
-      });
-
-      // Organizer table & JSON
-      function renderOrganizer() {
-        const tbody = document.getElementById('organizer-table-body');
-        tbody.innerHTML = '';
-        let revealedCount = 0;
-
-        PLAYERS.forEach((name) => {
-          const isRev = Boolean(state.revealed[name]);
-          if (isRev) revealedCount++;
-
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-3 px-4 font-semibold text-emerald-950">${name}</td>
-            <td class="py-3 px-4 font-mono font-bold text-red-800 tracking-wider">${state.otps[name]}</td>
-            <td class="py-3 px-4">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
-                isRev ? 'bg-emerald-700/15 text-emerald-900' : 'bg-amber-500/20 text-amber-950'
-              }">${isRev ? 'Revealed ✓' : 'Waiting'}</span>
-            </td>
-            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-              <button data-copy-invite="${name}" class="px-2.5 py-1.5 rounded-lg bg-emerald-900 text-amber-50 text-xs font-semibold hover:bg-emerald-800 cursor-pointer">
-                Copy Invite
-              </button>
-              <button data-reset-player="${name}" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/10 text-emerald-950 text-xs font-semibold hover:bg-emerald-950/20 cursor-pointer">
-                Re-lock
-              </button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        document.getElementById('organizer-reveal-count').textContent = `${revealedCount} / ${PLAYERS.length}`;
-        document.getElementById('export-json-box').value = JSON.stringify(state, null, 2);
-
-        tbody.querySelectorAll('[data-copy-invite]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const p = btn.dataset.copyInvite;
-            const msg = `🎄 Secret Santa Invite for ${p}!\nBudget: < ₹500 | Tree Drop: Dec 25\nYour 6-digit OTP: ${state.otps[p]}\nLink: ${window.location.href}`;
-            copyText(msg, `Copied WhatsApp invite + OTP for ${p}!`);
-          });
-        });
-
-        tbody.querySelectorAll('[data-reset-player]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const p = btn.dataset.resetPlayer;
-            state.verified[p] = false;
-            state.revealed[p] = false;
-            state.otps[p] = generateOtp();
-            saveState(state);
-            showToast(`Re-locked & rotated OTP for ${p}.`, 'info');
-            renderRevealWorkspace();
-            renderOrganizer();
-            renderOtpModal();
-          });
-        });
+      function onUnlocked(secret) {
+        $('#gate-block').classList.add('hidden');
+        $('#card-locked').classList.add('hidden');
+        $('#card-scratch').classList.remove('hidden');
+        $('#recipient-name').textContent = secret.to;
+        $('#recipient-hint').textContent = secret.hint
+          ? `🤫 Hint from ${secret.to}: “${secret.hint}”`
+          : `No hint yet – surprise ${secret.to} with something thoughtful under ₹${budget}!`;
+        const alreadySeen = store.get(seenKey, false);
+        if (alreadySeen) {
+          finishReveal(false);
+        } else {
+          requestAnimationFrame(() => setupScratch(() => finishReveal(true)));
+          $('#btn-reveal-now').onclick = () => finishReveal(true);
+        }
       }
 
-      // Host OTP Modal + PIN Lock
-      const otpModal = document.getElementById('otp-modal');
-      const hostBtn = document.getElementById('btn-otp-drawer');
+      let revealed = false;
+      function finishReveal(celebrate) {
+        if (revealed) return;
+        revealed = true;
+        const canvas = $('#scratch-canvas');
+        canvas.style.opacity = '0';
+        canvas.style.pointerEvents = 'none';
+        setTimeout(() => { canvas.style.display = 'none'; }, 650);
+        $('#btn-reveal-now').classList.add('hidden');
+        $('#scratch-status').textContent = celebrate ? '✨ Match revealed!' : '✨ You opened this card before';
+        $('#p-opened').textContent = 'Opened ✓';
+        $('#p-status').textContent = 'Unlocked';
+        $('#after-block').classList.remove('hidden');
+        store.set(seenKey, true);
+        if (celebrate) { launchConfetti(); showToast(`Ho ho ho! You’re gifting ${$('#recipient-name').textContent} 🎁`, 'success'); }
+      }
 
-      function isHostUnlocked() {
+      $('#btn-tell-host').addEventListener('click', () => {
+        openWhatsApp(`✅ ${ticket.n} here – I’ve opened my Secret Santa match (Draw #${ticket.id}). 🎁`, ev.p);
+      });
+      $('#btn-send-hint').addEventListener('click', () => {
+        const hint = $('#hint-input').value.trim();
+        if (!hint) { showToast('Write a hint first 🙂', 'error'); return; }
+        openWhatsApp(`🤫 Hint for my Secret Santa (from ${ticket.n}, Draw #${ticket.id}):\n"${hint}"\n\nPlease forward this to my Santa!`, ev.p);
+      });
+    }
+
+    function setupScratch(onDone) {
+      const canvas = $('#scratch-canvas');
+      const wrap = $('#scratch-wrap');
+      const rect = wrap.getBoundingClientRect();
+      const w = Math.max(240, Math.round(rect.width));
+      const hgt = Math.max(160, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = hgt * dpr;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.scale(dpr, dpr);
+
+      const grad = ctx.createLinearGradient(0, 0, w, hgt);
+      grad.addColorStop(0, '#e5bd67'); grad.addColorStop(0.5, '#c59234'); grad.addColorStop(1, '#f0d28b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, hgt);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      for (let i = 0; i < 140; i++) ctx.fillRect(Math.random() * w, Math.random() * hgt, 2, 2);
+      ctx.fillStyle = '#143628';
+      ctx.font = '700 15px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ SCRATCH TO REVEAL ✨', w / 2, hgt / 2 + 5);
+
+      let down = false, last = null, moves = 0, done = false;
+      const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+      function scratch(p) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 46; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        if (last) { ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+        else { ctx.arc(p.x, p.y, 23, 0, Math.PI * 2); ctx.fill(); }
+        last = p;
+        if (++moves % 10 === 0) check();
+      }
+      function check() {
+        if (done) return;
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let clear = 0, total = 0;
+        for (let i = 3; i < data.length; i += 4 * 24) { total++; if (data[i] < 32) clear++; }
+        const pct = clear / total;
+        $('#scratch-status').textContent = `Keep scratching… ${Math.round(pct * 100)}%`;
+        if (pct > 0.45) { done = true; onDone(); }
+      }
+      canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; last = null; canvas.setPointerCapture(e.pointerId); scratch(pos(e)); });
+      canvas.addEventListener('pointermove', (e) => { if (down) scratch(pos(e)); });
+      const end = () => { if (down) { down = false; last = null; check(); } };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+    }
+
+    // =========================================================
+    // HOST VIEW
+    // =========================================================
+    function loadHost() {
+      const s = store.get(HOST_KEY, null);
+      if (s && s.v === 2 && s.setup) return s;
+      return {
+        v: 2,
+        setup: {
+          title: DEFAULTS.title, host: DEFAULTS.host, phone: DEFAULTS.phone, budget: DEFAULTS.budget,
+          date: DEFAULTS.date, noMutual: DEFAULTS.noMutual, players: DEFAULTS.players.join('\n'), exclusions: DEFAULTS.exclusions
+        },
+        draw: null
+      };
+    }
+
+    function parsePlayers(text) {
+      const players = []; const hints = {}; const seen = new Set();
+      for (const raw of text.split('\n')) {
+        const line = raw.trim();
+        if (!line) continue;
+        const [namePart, ...rest] = line.split('|');
+        const name = namePart.trim().replace(/\s+/g, ' ');
+        if (!name) continue;
+        if (name.length > 30) throw new Error(`“${name.slice(0, 20)}…” is too long (max 30 characters).`);
+        const k = name.toLowerCase();
+        if (seen.has(k)) throw new Error(`“${name}” appears twice – names must be unique.`);
+        seen.add(k);
+        players.push(name);
+        const hint = rest.join('|').trim();
+        if (hint) hints[name] = hint.slice(0, 160);
+      }
+      if (players.length < 3) throw new Error('Add at least 3 players.');
+      if (players.length > 60) throw new Error('That’s a lot of elves – max 60 players.');
+      return { players, hints };
+    }
+
+    function parseExclusions(text, players) {
+      const byLower = Object.fromEntries(players.map((p) => [p.toLowerCase(), p]));
+      const pairs = [];
+      for (const raw of text.split('\n')) {
+        const line = raw.trim();
+        if (!line) continue;
+        const parts = line.split(/\s*(?:,|&|\+|\s-\s|\s–\s|\sand\s)\s*/i).map((s) => s.trim()).filter(Boolean);
+        if (parts.length !== 2) throw new Error(`Couldn’t read “${line}”. Use the format: Name & Name`);
+        const [a, b] = parts.map((p) => byLower[p.toLowerCase()]);
+        if (!a || !b) throw new Error(`“${line}” has a name that isn’t in the player list.`);
+        if (a === b) throw new Error(`“${line}” pairs someone with themselves.`);
+        pairs.push([a, b]);
+      }
+      return pairs;
+    }
+
+    function makeAssignments(players, exclusions, noMutual) {
+      const banned = new Set(exclusions.flatMap(([a, b]) => [a + '\u0000' + b, b + '\u0000' + a]));
+      for (let attempt = 0; attempt < 20000; attempt++) {
+        const map = {};
+        if (noMutual) {
+          const order = shuffle(players);
+          order.forEach((g, i) => { map[g] = order[(i + 1) % order.length]; });
+        } else {
+          const recv = shuffle(players);
+          players.forEach((g, i) => { map[g] = recv[i]; });
+        }
+        if (Object.entries(map).every(([g, r]) => g !== r && !banned.has(g + '\u0000' + r))) return map;
+      }
+      return null;
+    }
+
+    function startHost() {
+      showView('view-host');
+      let state = loadHost();
+      const revealedCodes = new Set();
+      const save = () => { if (!store.set(HOST_KEY, state)) showToast('Couldn’t save on this device (private browsing?). Download a backup!', 'error'); };
+
+      const inputs = {
+        title: $('#in-title'), host: $('#in-host'), phone: $('#in-phone'), budget: $('#in-budget'),
+        date: $('#in-date'), noMutual: $('#in-nomutual'), players: $('#in-players'), exclusions: $('#in-exclusions')
+      };
+
+      function fillSetup() {
+        const s = state.setup;
+        inputs.title.value = s.title; inputs.host.value = s.host; inputs.phone.value = s.phone;
+        inputs.budget.value = s.budget; inputs.date.value = s.date; inputs.noMutual.checked = s.noMutual;
+        inputs.players.value = s.players; inputs.exclusions.value = s.exclusions;
+      }
+      function readSetup() {
+        return {
+          title: inputs.title.value.trim() || DEFAULTS.title,
+          host: inputs.host.value.trim(),
+          phone: inputs.phone.value.replace(/\D/g, ''),
+          budget: Math.max(1, Math.round(Number(inputs.budget.value) || DEFAULTS.budget)),
+          date: inputs.date.value || DEFAULTS.date,
+          noMutual: inputs.noMutual.checked,
+          players: inputs.players.value,
+          exclusions: inputs.exclusions.value
+        };
+      }
+      Object.values(inputs).forEach((el) => el.addEventListener('change', () => {
+        state.setup = readSetup(); save();
+        if (!state.draw) { setHeader(evFromSetup(state.setup)); renderRules(state.setup.budget); }
+      }));
+
+      const evFromSetup = (s) => ({ t: s.title, h: s.host, p: s.phone, b: s.budget, d: s.date });
+
+      const setupBody = $('#setup-body');
+      const toggleBtn = $('#btn-toggle-setup');
+      toggleBtn.addEventListener('click', () => {
+        const hidden = setupBody.classList.toggle('hidden');
+        toggleBtn.textContent = hidden ? 'Edit setup' : 'Hide setup';
+      });
+
+      $('#btn-run-draw').addEventListener('click', async () => {
+        const err = $('#setup-error');
+        err.textContent = '';
+        const setup = readSetup();
+        let parsed, exclusions;
         try {
-          return sessionStorage.getItem(HOST_SESSION_KEY) === '1';
-        } catch {
-          return false;
+          parsed = parsePlayers(setup.players);
+          exclusions = parseExclusions(setup.exclusions, parsed.players);
+        } catch (e) { err.textContent = e.message; return; }
+
+        if (state.draw) {
+          const ok = await ask('Replace the current draw?',
+            `This creates brand-new pairings and codes.\n\nLinks you already sent for Draw #${state.draw.id} will still open and show the OLD matches, so tell everyone to delete them and use only the new Draw link.`,
+            'Yes, redraw');
+          if (!ok) return;
         }
-      }
 
-      function syncHostButtonVisibility() {
-        const params = new URLSearchParams(window.location.search);
-        const showButton = isHostUnlocked() || params.get('host') === '1';
-        hostBtn.classList.toggle('hidden', !showButton);
-      }
-
-      function openOtpModal() {
-        renderOtpModal();
-        otpModal.classList.remove('hidden');
-        otpModal.classList.add('flex');
-      }
-
-      function renderOtpModal() {
-        const list = document.getElementById('otp-modal-list');
-        list.innerHTML = '';
-        PLAYERS.forEach((name) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-emerald-950/[0.04] border border-emerald-950/10';
-          row.innerHTML = `
-            <div>
-              <div class="font-semibold text-emerald-950 text-sm">${name}</div>
-              <div class="font-mono text-xs text-red-800 font-bold tracking-widest">OTP: ${state.otps[name]}</div>
-            </div>
-            <button type="button" data-modal-copy="${name}" class="px-3 py-1.5 rounded-xl bg-emerald-900 text-amber-50 text-xs font-semibold hover:bg-emerald-800 cursor-pointer">
-              Copy WhatsApp Msg
-            </button>
-          `;
-          list.appendChild(row);
-        });
-        list.querySelectorAll('[data-modal-copy]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const p = btn.dataset.modalCopy;
-            const msg = `🎄 Secret Santa for ${p}!\nBudget: < ₹500 • Wrap & place under the tree on Dec 25.\nYour 6-digit OTP: ${state.otps[p]}\nOpen: ${window.location.href}`;
-            copyText(msg, `Copied OTP invite for ${p}!`);
-          });
-        });
-      }
-
-      hostBtn.addEventListener('click', () => {
-        if (isHostUnlocked()) {
-          openOtpModal();
+        const assignments = makeAssignments(parsed.players, exclusions, setup.noMutual);
+        if (!assignments) {
+          err.textContent = 'No valid draw is possible with those “never pair” rules. Remove one and try again.';
           return;
         }
-        const entered = window.prompt('Enter Host PIN to unlock Host OTP Desk:');
-        if (entered === null) return;
-        if (entered.trim() === HOST_PIN) {
-          try {
-            sessionStorage.setItem(HOST_SESSION_KEY, '1');
-          } catch {}
-          syncHostButtonVisibility();
-          showToast('Host OTP Desk unlocked.', 'success');
-          openOtpModal();
-        } else {
-          showToast('Incorrect Host PIN.', 'error');
-        }
-      });
 
-      document.getElementById('btn-close-otp-modal').addEventListener('click', () => {
-        otpModal.classList.add('hidden');
-        otpModal.classList.remove('flex');
-      });
-
-      // Share link
-      document.getElementById('btn-share-state').addEventListener('click', () => {
-        saveState(state, true);
-        copyText(window.location.href, 'Shareable Secret Santa link copied!');
-      });
-
-      // Shuffle & Lock Draw
-      document.getElementById('btn-reshuffle-draw').addEventListener('click', () => {
-        state.assignments = generateDerangement(PLAYERS);
-        PLAYERS.forEach((p) => {
-          state.otps[p] = generateOtp();
-          state.verified[p] = false;
-          state.revealed[p] = false;
-        });
-        saveState(state);
-        showToast('Fresh derangement shuffled & all OTPs rotated!', 'success');
-        renderRevealWorkspace();
-        renderOrganizer();
-      });
-
-      // Reset All
-      document.getElementById('btn-reset-all').addEventListener('click', () => {
-        state = createDefaultState();
-        saveState(state);
-        showToast('Reset complete with a brand-new draw.', 'info');
-        renderRevealWorkspace();
-        renderOrganizer();
-      });
-
-      // Copy / Import JSON
-      document.getElementById('btn-copy-json').addEventListener('click', () => {
-        copyText(document.getElementById('export-json-box').value, 'JSON backup copied!');
-      });
-      document.getElementById('btn-import-json').addEventListener('click', () => {
+        const btn = $('#btn-run-draw');
+        btn.disabled = true; btn.textContent = '🔐 Sealing envelopes…';
         try {
-          const raw = document.getElementById('import-json-box').value.trim();
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.players) || !parsed.assignments) {
-            throw new Error('Invalid draw JSON');
+          const id = newDrawId();
+          const ev = evFromSetup(setup);
+          const codes = {}, tickets = {}, opened = {};
+          for (const name of parsed.players) {
+            codes[name] = newCode();
+            opened[name] = false;
+            tickets[name] = await sealTicket(name, codes[name], { to: assignments[name], hint: parsed.hints[assignments[name]] || '' }, id, ev);
           }
-          state = parsed;
-          saveState(state);
-          showToast('Draw backup imported!', 'success');
-          renderRevealWorkspace();
-          renderOrganizer();
-        } catch {
-          showToast('Invalid JSON format.', 'error');
+          state.setup = setup;
+          state.draw = { id, createdAt: new Date().toISOString(), ev, players: parsed.players, assignments, codes, tickets, opened, hints: { ...parsed.hints } };
+          save();
+          revealedCodes.clear();
+          renderDraw();
+          setupBody.classList.add('hidden');
+          toggleBtn.textContent = 'Edit setup';
+          launchConfetti();
+          showToast(`Draw #${id} is sealed! Now send each friend their invite.`, 'success');
+          $('#draw-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) {
+          console.error(e);
+          err.textContent = 'Encryption failed. Open the page over https:// (e.g. GitHub Pages) – browsers disable crypto on plain http.';
+        } finally {
+          btn.disabled = false; btn.textContent = '🎲 Run the draw';
         }
       });
 
-      // Rules checklist persistence
-      document.querySelectorAll('.rule-check').forEach((chk) => {
-        const key = chk.dataset.rule;
-        chk.checked = Boolean(state.rules && state.rules[key]);
-        chk.addEventListener('change', () => {
-          state.rules = state.rules || {};
-          state.rules[key] = chk.checked;
-          saveState(state, false);
+      function inviteText(name) {
+        const d = state.draw;
+        return `🎄 Hi ${name}! You’re in our Secret Santa (Draw #${d.id}).\n\n` +
+          `🔗 Your private link:\n${ticketLink(d.tickets[name])}\n\n` +
+          `🔢 Your 6-digit code: ${d.codes[name]}\n\n` +
+          `Open the link, enter the code and scratch the card to see who you’re gifting.\n` +
+          `💰 Budget: under ₹${d.ev.b}\n` +
+          `🎁 Wrap it & put it under the tree on ${formatDate(d.ev.d)}\n\n` +
+          `🤫 This link is only for you – please don’t forward it.`;
+      }
+
+      function renderDraw() {
+        const d = state.draw;
+        const panel = $('#draw-panel');
+        if (!d) {
+          panel.classList.add('hidden');
+          toggleBtn.classList.add('hidden');
+          setupBody.classList.remove('hidden');
+          setHeader(evFromSetup(state.setup));
+          renderRules(state.setup.budget);
+          return;
+        }
+        panel.classList.remove('hidden');
+        toggleBtn.classList.remove('hidden');
+        setHeader(d.ev);
+        renderRules(d.ev.b);
+        $('#draw-meta').textContent = `Draw #${d.id} • ${d.players.length} players • created ${new Date(d.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`;
+        $('#stat-budget').textContent = `Under ₹${d.ev.b}`;
+        $('#stat-date').textContent = formatDate(d.ev.d);
+        const openedCount = d.players.filter((p) => d.opened[p]).length;
+        $('#stat-opened').textContent = `${openedCount} / ${d.players.length}`;
+
+        const tbody = $('#host-table');
+        tbody.replaceChildren();
+        d.players.forEach((name) => {
+          const showCode = revealedCodes.has(name);
+          const hintInput = h('input', {
+            class: 'field !py-1.5 text-xs mt-1.5', maxlength: '160', placeholder: `Hint from ${name} for their Santa`,
+            value: d.hints[name] || '',
+            onchange: (e) => { d.hints[name] = e.target.value.trim(); save(); renderDraw(); }
+          });
+          const santa = d.players.find((p) => d.assignments[p] === name);
+          const forwardBtn = d.hints[name] ? h('button', {
+            type: 'button', class: 'btn mt-1.5 text-[11px] font-semibold text-red-800 hover:underline',
+            text: '📨 Forward hint to their Santa',
+            onclick: () => {
+              openWhatsApp(`🤫 Psst ${santa}! A hint from the person you’re gifting:\n"${d.hints[name]}"`);
+              showToast(`Send this one to ${santa}.`, 'info');
+            }
+          }) : null;
+
+          tbody.append(h('tr', { class: 'align-top' },
+            h('td', { class: 'py-3 px-4 w-[38%]' },
+              h('div', { class: 'font-semibold text-emerald-950', text: name }),
+              hintInput, forwardBtn
+            ),
+            h('td', { class: 'py-3 px-4 whitespace-nowrap' },
+              h('span', { class: 'font-mono font-bold text-red-800 tracking-wider', text: showCode ? d.codes[name] : '••••••' }),
+              h('button', {
+                type: 'button', class: 'btn ml-2 text-xs text-emerald-900/70 hover:text-emerald-950', title: showCode ? 'Hide code' : 'Show code',
+                'aria-label': showCode ? `Hide code for ${name}` : `Show code for ${name}`, text: showCode ? '🙈' : '👁️',
+                onclick: () => { showCode ? revealedCodes.delete(name) : revealedCodes.add(name); renderDraw(); }
+              })
+            ),
+            h('td', { class: 'py-3 px-4' },
+              h('input', {
+                type: 'checkbox', class: 'w-4 h-4 accent-emerald-700 cursor-pointer', checked: Boolean(d.opened[name]),
+                'aria-label': `${name} has opened their card`,
+                onchange: (e) => { d.opened[name] = e.target.checked; save(); renderDraw(); }
+              })
+            ),
+            h('td', { class: 'py-3 px-4 text-right' },
+              h('div', { class: 'flex flex-wrap justify-end gap-1.5' },
+                h('button', { type: 'button', class: 'btn px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold', text: 'WhatsApp',
+                  onclick: () => openWhatsApp(inviteText(name)) }),
+                h('button', { type: 'button', class: 'btn px-2.5 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-amber-50 text-xs font-semibold', text: 'Copy invite',
+                  onclick: () => copyText(inviteText(name), `Invite for ${name} copied – paste it in your chat with them.`) }),
+                h('button', { type: 'button', class: 'btn px-2.5 py-1.5 rounded-lg bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-950 text-xs font-semibold', text: 'New code',
+                  onclick: () => rotateCode(name) })
+              )
+            )
+          ));
         });
+      }
+
+      async function rotateCode(name) {
+        const d = state.draw;
+        const ok = await ask(`New code for ${name}?`,
+          `${name}’s current link and code will stop working. Their match stays the same – just send them the new invite.`, 'Generate new code');
+        if (!ok) return;
+        const code = newCode();
+        d.tickets[name] = await sealTicket(name, code, { to: d.assignments[name], hint: d.hints[d.assignments[name]] || '' }, d.id, d.ev);
+        d.codes[name] = code;
+        d.opened[name] = false;
+        save();
+        renderDraw();
+        showToast(`New link + code ready for ${name}. Send the new invite!`, 'success');
+      }
+
+      $('#btn-peek').addEventListener('click', async () => {
+        const ok = await ask('Peek at the pairings?', 'Make sure no players are looking at your screen. 👀', 'Show pairings');
+        if (!ok) return;
+        const d = state.draw;
+        const list = $('#pairings-list');
+        list.replaceChildren(...d.players.map((g) => h('li', { class: 'px-3 py-2 rounded-xl bg-white border border-emerald-950/10' },
+          h('strong', { text: g }), ' 🎁 → ', h('span', { text: d.assignments[g] }))));
+        $('#pairings-box').classList.remove('hidden');
+      });
+      $('#btn-hide-pairings').addEventListener('click', () => $('#pairings-box').classList.add('hidden'));
+
+      $('#btn-reset').addEventListener('click', async () => {
+        const ok = await ask('Delete this draw?', 'Pairings and codes will be erased from this device. Links you already sent will still show the old matches. Download a backup first if unsure.', 'Delete draw');
+        if (!ok) return;
+        state.draw = null; save();
+        $('#pairings-box').classList.add('hidden');
+        renderDraw();
+        showToast('Draw deleted.', 'info');
       });
 
-      // Snowfall animation
-      const snowCanvas = document.getElementById('snow-canvas');
-      const snowCtx = snowCanvas.getContext('2d');
-      let flakes = [];
+      $('#btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = h('a', { href: URL.createObjectURL(blob), download: `secret-santa-backup-${state.draw ? state.draw.id : 'setup'}.json` });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('Backup downloaded. Keep it private!', 'success');
+      });
 
-      function resizeSnow() {
-        snowCanvas.width = window.innerWidth;
-        snowCanvas.height = window.innerHeight;
-        if (flakes.length === 0) {
+      $('#in-import').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || parsed.v !== 2 || !parsed.setup) throw new Error('format');
+          if (parsed.draw) {
+            const d = parsed.draw;
+            if (!Array.isArray(d.players) || !d.players.every((p) => typeof p === 'string' && typeof d.assignments?.[p] === 'string' && /^\d{6}$/.test(d.codes?.[p] || '') && typeof d.tickets?.[p] === 'string')) throw new Error('format');
+            d.opened = d.opened || {}; d.hints = d.hints || {};
+          }
+          const ok = await ask('Restore this backup?', 'It will replace the draw currently on this device.', 'Restore');
+          if (!ok) return;
+          state = parsed; save(); fillSetup(); renderDraw();
+          showToast('Backup restored.', 'success');
+        } catch { showToast('That file isn’t a valid Secret Santa backup.', 'error'); }
+      });
+
+      fillSetup();
+      renderDraw();
+      if (state.draw) { setupBody.classList.add('hidden'); toggleBtn.textContent = 'Edit setup'; }
+    }
+
+    // =========================================================
+    // LANDING
+    // =========================================================
+    function startLanding(message) {
+      showView('view-landing');
+      const host = store.get(HOST_KEY, null);
+      const ev = host && host.draw ? host.draw.ev : (host && host.setup ? { t: host.setup.title, h: host.setup.host, d: host.setup.date, b: host.setup.budget } : { t: DEFAULTS.title, h: DEFAULTS.host, d: DEFAULTS.date, b: DEFAULTS.budget });
+      setHeader(ev);
+      renderRules(ev.b || DEFAULTS.budget);
+      if (message) {
+        const msg = $('#landing-message');
+        msg.textContent = message;
+        msg.classList.add('text-red-800', 'font-semibold');
+      }
+    }
+
+    // =========================================================
+    // Snowfall
+    // =========================================================
+    function startSnow() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = $('#snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        if (!flakes.length) {
           flakes = Array.from({ length: 48 }, () => ({
-            x: Math.random() * snowCanvas.width,
-            y: Math.random() * snowCanvas.height,
-            r: 1.2 + Math.random() * 2.4,
-            s: 0.4 + Math.random() * 1.1,
-            d: Math.random() * Math.PI * 2
+            x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+            r: 1.2 + Math.random() * 2.4, s: 0.4 + Math.random() * 1.1, d: Math.random() * Math.PI * 2
           }));
         }
       }
-      window.addEventListener('resize', () => {
-        resizeSnow();
-        if (state.verified[selectedPlayer]) initScratchCanvas();
-      });
-      resizeSnow();
-
-      function animateSnow() {
-        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-        snowCtx.fillStyle = 'rgba(255, 250, 240, 0.55)';
+      window.addEventListener('resize', resize);
+      resize();
+      (function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.55)';
         for (const f of flakes) {
-          f.y += f.s;
-          f.x += Math.sin(f.d) * 0.4;
-          f.d += 0.01;
-          if (f.y > snowCanvas.height) {
-            f.y = -6;
-            f.x = Math.random() * snowCanvas.width;
-          }
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fill();
+          f.y += f.s; f.x += Math.sin(f.d) * 0.4; f.d += 0.01;
+          if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
         }
-        requestAnimationFrame(animateSnow);
-      }
-      animateSnow();
+        requestAnimationFrame(frame);
+      })();
+    }
 
-      // Initial render
-      syncHostButtonVisibility();
-      renderRevealWorkspace();
-      renderOrganizer();
-    })();
+    // =========================================================
+    // Router
+    // =========================================================
+    function route() {
+      const hash = location.hash;
+      const params = new URLSearchParams(location.search);
+      if (hash.startsWith('#s=')) return startPlayer(hash.slice(3));
+      if (hash === '#host' || params.get('host') === '1') return startHost();
+      if (hash.startsWith('#draw=')) {
+        history.replaceState(null, '', baseUrl());
+        return startLanding('This is an old-style link that exposed everyone’s pairings, so it no longer works. Ask the host for your new personal link.');
+      }
+      return startLanding();
+    }
+
+    LEGACY_KEYS.forEach((k) => { store.del(k); try { sessionStorage.removeItem(k); } catch {} });
+    if (!window.crypto || !crypto.subtle) {
+      startLanding('Your browser blocked secure features on this page. Open it via the https:// GitHub Pages link in Chrome or Safari.');
+    } else {
+      route();
+    }
+    window.addEventListener('hashchange', () => location.reload());
+    startSnow();
+  })();
   </script>
 </body>
 </html>
